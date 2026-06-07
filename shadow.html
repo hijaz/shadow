@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0c">
+<title>SHADOW — Boxing Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --panel:#121216;
+    --panel-2:#1a1a20;
+    --line:#2a2a32;
+    --ink:#f4f1ea;
+    --mute:#8b8b96;
+    --red:#ff2d3b;
+    --red-deep:#c01521;
+    --gold:#f4c430;
+    --speed:#28d6ff;
+    --explosive:#ff5a1f;
+    --normal:#f4c430;
+    --freestyle:#c84bff;
+    --rest:#3ddc97;
+    --warm:#ffa53b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(120% 90% at 50% -10%, #1c1c22 0%, var(--bg) 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Oswald',sans-serif;
+    overflow:hidden;
+    position:fixed;inset:0;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:radial-gradient(130% 110% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;}
+  .screen.active{display:flex;}
+
+  /* ===== SETUP ===== */
+  #setup{overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;align-items:center;}
+  .brand{display:flex;flex-direction:column;align-items:center;margin:14px 0 22px;}
+  .brand .glove{font-size:40px;filter:drop-shadow(0 4px 12px rgba(255,45,59,.5));}
+  .brand h1{font-family:'Anton';font-size:clamp(44px,13vw,72px);letter-spacing:4px;line-height:.9;margin-top:6px;
+    background:linear-gradient(180deg,#fff 0%,#cfcad0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .brand h1 span{color:var(--red);-webkit-text-fill-color:var(--red);}
+  .brand .tag{color:var(--mute);letter-spacing:6px;font-size:12px;text-transform:uppercase;margin-top:8px;font-weight:500;}
+  .setup-wrap{width:100%;max-width:520px;}
+  .block{margin-bottom:24px;}
+  .block > label{display:block;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--mute);margin-bottom:12px;font-weight:600;}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .chip{
+    appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    font-family:'Oswald';font-size:16px;font-weight:600;padding:16px 8px;border-radius:14px;cursor:pointer;
+    transition:.15s ease;text-align:center;letter-spacing:.5px;
+  }
+  .chip small{display:block;font-weight:400;font-size:11px;color:var(--mute);letter-spacing:1px;margin-top:3px;}
+  .chip:active{transform:scale(.96);}
+  .chip.sel{border-color:var(--red);background:linear-gradient(180deg,rgba(255,45,59,.16),rgba(255,45,59,.04));box-shadow:0 0 0 3px rgba(255,45,59,.12), 0 10px 24px -12px rgba(255,45,59,.6);}
+  .chip.sel small{color:#ffb9bd;}
+  .custom-row{display:flex;align-items:center;gap:12px;margin-top:12px;}
+  .custom-row input{
+    flex:1;background:var(--panel);border:1.5px solid var(--line);color:var(--ink);
+    font-family:'Anton';font-size:26px;text-align:center;padding:10px;border-radius:12px;letter-spacing:2px;
+  }
+  .custom-row input:focus{outline:none;border-color:var(--gold);}
+  .custom-row .unit{color:var(--mute);font-size:13px;letter-spacing:2px;text-transform:uppercase;}
+  .toggles{display:flex;flex-direction:column;gap:10px;}
+  .toggle{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1.5px solid var(--line);
+    border-radius:14px;padding:14px 16px;cursor:pointer;}
+  .toggle .t-txt{font-size:15px;font-weight:500;}
+  .toggle .t-txt small{display:block;color:var(--mute);font-size:11px;font-weight:300;letter-spacing:.5px;margin-top:2px;}
+  .switch{width:50px;height:28px;border-radius:20px;background:var(--line);position:relative;transition:.2s;flex-shrink:0;}
+  .switch::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;}
+  .toggle.on .switch{background:var(--red);}
+  .toggle.on .switch::after{left:25px;}
+  .start-btn{
+    width:100%;margin-top:8px;border:none;cursor:pointer;
+    background:linear-gradient(180deg,var(--red),var(--red-deep));color:#fff;
+    font-family:'Anton';font-size:30px;letter-spacing:4px;padding:20px;border-radius:16px;
+    box-shadow:0 14px 30px -10px rgba(255,45,59,.6);transition:.15s;
+  }
+  .start-btn:active{transform:scale(.98);}
+  .plan-note{text-align:center;color:var(--mute);font-size:13px;letter-spacing:1px;margin-top:14px;min-height:18px;font-weight:300;}
+  .key{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;margin-top:6px;}
+  .key div{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);font-weight:300;}
+  .key b{font-family:'Anton';color:var(--red);font-size:20px;min-width:18px;}
+
+  /* ===== WORKOUT ===== */
+  #workout{padding:env(safe-area-inset-top) 0 0;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;gap:10px;}
+  .phase-tag{font-family:'Anton';font-size:clamp(20px,6vw,30px);letter-spacing:2px;line-height:1;}
+  .round-pips{display:flex;gap:6px;margin-top:7px;}
+  .pip{width:22px;height:5px;border-radius:3px;background:var(--line);}
+  .pip.done{background:var(--mute);}
+  .pip.cur{background:var(--red);box-shadow:0 0 8px var(--red);}
+  .total-clock{text-align:right;}
+  .total-clock .lbl{font-size:10px;letter-spacing:2px;color:var(--mute);text-transform:uppercase;}
+  .total-clock .val{font-family:'Anton';font-size:24px;letter-spacing:1px;}
+
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:0 14px;min-height:0;}
+  .intensity-badge{
+    font-family:'Oswald';font-weight:700;letter-spacing:5px;font-size:clamp(14px,4vw,20px);text-transform:uppercase;
+    padding:6px 18px;border-radius:30px;border:2px solid currentColor;margin-bottom:18px;opacity:0;transition:.25s;
+  }
+  .intensity-badge.show{opacity:1;}
+
+  .combo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,2.5vw,22px);
+    width:100%;transition:transform .12s;}
+  .punch{display:flex;flex-direction:column;align-items:center;}
+  .punch .num{
+    font-family:'Anton';font-size:clamp(80px,26vw,260px);line-height:.82;
+    color:var(--ink);text-shadow:0 0 40px rgba(0,0,0,.6);
+  }
+  .punch .nm{font-size:clamp(11px,3vw,18px);letter-spacing:2px;text-transform:uppercase;color:var(--mute);
+    margin-top:6px;font-weight:500;}
+  .conn{font-family:'Anton';font-size:clamp(30px,9vw,90px);color:var(--line);line-height:.82;align-self:flex-start;margin-top:clamp(6px,2vw,30px);}
+
+  /* big single move (warmup / cooldown / defense / freestyle) */
+  .bigmove{text-align:center;width:100%;}
+  .bigmove .mv{font-family:'Anton';font-size:clamp(52px,15vw,150px);line-height:.9;letter-spacing:1px;
+    background:linear-gradient(180deg,#fff,#d6d2cf);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .bigmove .instr{font-size:clamp(15px,4.5vw,26px);color:var(--mute);font-weight:300;margin-top:16px;line-height:1.4;max-width:600px;margin-left:auto;margin-right:auto;padding:0 12px;}
+  .next-up{position:absolute;bottom:6px;left:0;right:0;text-align:center;color:var(--mute);font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:300;opacity:.75;}
+  .next-up b{color:var(--ink);font-weight:600;}
+
+  .pulse{animation:pulse .35s ease;}
+  @keyframes pulse{0%{transform:scale(.9);opacity:.4;}100%{transform:scale(1);opacity:1;}}
+
+  /* bottom: timer + controls */
+  .bottom{padding:0 18px calc(18px + env(safe-area-inset-bottom));}
+  .timer-bar{height:8px;border-radius:6px;background:var(--panel-2);overflow:hidden;margin-bottom:14px;}
+  .timer-fill{height:100%;width:100%;border-radius:6px;background:var(--red);transition:width .25s linear, background .3s;}
+  .seg-clock{font-family:'Anton';font-size:clamp(40px,14vw,72px);text-align:center;letter-spacing:3px;line-height:.9;margin-bottom:14px;}
+  .controls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;}
+  .ctl{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    font-family:'Oswald';font-weight:600;font-size:16px;letter-spacing:2px;text-transform:uppercase;
+    padding:16px 8px;border-radius:14px;cursor:pointer;transition:.12s;}
+  .ctl:active{transform:scale(.96);}
+  .ctl.primary{background:linear-gradient(180deg,var(--red),var(--red-deep));border-color:transparent;color:#fff;}
+  .ctl.primary.paused{background:linear-gradient(180deg,var(--rest),#2bb27a);}
+  .ctl-mini{position:absolute;top:14px;left:50%;transform:translateX(-50%);}
+  .tempo-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .tempo-btn{flex:0 0 auto;width:52px;height:46px;border:1.5px solid var(--line);background:var(--panel);
+    color:var(--ink);font-family:'Anton';font-size:26px;line-height:1;border-radius:12px;cursor:pointer;transition:.12s;}
+  .tempo-btn:active{transform:scale(.92);border-color:var(--gold);}
+  .tempo-btn:disabled{opacity:.3;}
+  .tempo-mid{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px;}
+  .tempo-mid .tempo-lbl{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--mute);}
+  .tempo-mid .tempo-val{font-family:'Anton';font-size:22px;letter-spacing:2px;color:var(--gold);}
+
+  /* ===== DONE ===== */
+  #done{align-items:center;justify-content:center;text-align:center;padding:30px;}
+  #done .big{font-family:'Anton';font-size:clamp(56px,18vw,120px);color:var(--gold);line-height:.9;text-shadow:0 0 40px rgba(244,196,48,.3);}
+  #done .sub{color:var(--mute);letter-spacing:3px;text-transform:uppercase;margin-top:10px;font-size:14px;}
+  #done .stats{display:flex;gap:30px;margin:34px 0;}
+  #done .stat .n{font-family:'Anton';font-size:46px;color:var(--ink);}
+  #done .stat .l{font-size:12px;letter-spacing:2px;color:var(--mute);text-transform:uppercase;}
+  .voice-flag{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:10px;font-size:11px;color:var(--mute);letter-spacing:1px;z-index:60;}
+</style>
+</head>
+<body>
+
+<!-- ===================== SETUP ===================== -->
+<section id="setup" class="screen active">
+  <div class="brand">
+    <div class="glove">🥊</div>
+    <h1>SHADOW<span>.</span></h1>
+    <div class="tag">Round &nbsp;·&nbsp; Voice Coach &nbsp;·&nbsp; Combos</div>
+  </div>
+
+  <div class="setup-wrap">
+    <div class="block">
+      <label>Workout Length</label>
+      <div class="chips" id="timeChips">
+        <button class="chip" data-min="10">10<small>min</small></button>
+        <button class="chip sel" data-min="20">20<small>min</small></button>
+        <button class="chip" data-min="30">30<small>min</small></button>
+        <button class="chip" data-min="45">45<small>min</small></button>
+        <button class="chip" data-min="60">60<small>min</small></button>
+        <button class="chip" data-min="custom">Custom</button>
+      </div>
+      <div class="custom-row" id="customRow" style="display:none;">
+        <input id="customMin" type="number" min="5" max="120" value="25" inputmode="numeric">
+        <span class="unit">minutes</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>Skill Level</label>
+      <div class="chips" style="grid-template-columns:repeat(3,1fr);" id="levelChips">
+        <button class="chip" data-lvl="1">Beginner<small>1–3 punch</small></button>
+        <button class="chip sel" data-lvl="2">Intermediate<small>2–4 punch</small></button>
+        <button class="chip" data-lvl="3">Advanced<small>3–6 punch</small></button>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>Focus</label>
+      <div class="chips" style="grid-template-columns:repeat(3,1fr);" id="focusChips">
+        <button class="chip sel" data-focus="Mixed">Mixed<small>everything</small></button>
+        <button class="chip" data-focus="Speed">Speed<small>fast hands</small></button>
+        <button class="chip" data-focus="Power">Power<small>explosive</small></button>
+        <button class="chip" data-focus="Technique">Technique<small>clean reps</small></button>
+        <button class="chip" data-focus="Freestyle">Freestyle<small>flow</small></button>
+        <button class="chip" data-focus="Conditioning">Burnout<small>high pace</small></button>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>Combo Pace</label>
+      <div class="chips" style="grid-template-columns:repeat(4,1fr);" id="paceChips">
+        <button class="chip" data-pace="0">Relaxed<small>most time</small></button>
+        <button class="chip sel" data-pace="1">Steady<small>balanced</small></button>
+        <button class="chip" data-pace="2">Brisk<small>quicker</small></button>
+        <button class="chip" data-pace="3">Fast<small>rapid fire</small></button>
+      </div>
+      <div class="plan-note" style="margin-top:10px;text-align:left;">Sets how long each combo stays up. You can also change it live during the workout.</div>
+    </div>
+
+    <div class="block">
+      <label>Coach Options</label>
+      <div class="toggles">
+        <div class="toggle on" data-opt="voice"><div class="t-txt">Voice coach<small>Speaks every combo aloud (great with Bluetooth headphones)</small></div><div class="switch"></div></div>
+        <div class="toggle" data-opt="names"><div class="t-txt">Call punch names<small>Says "jab, cross, hook" instead of "1, 2, 3"</small></div><div class="switch"></div></div>
+        <div class="toggle on" data-opt="bell"><div class="t-txt">Bell &amp; sounds<small>Round bell + countdown beeps</small></div><div class="switch"></div></div>
+        <div class="toggle on" data-opt="defense"><div class="t-txt">Defense &amp; footwork<small>Slips, rolls, pivots between combos</small></div><div class="switch"></div></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>The Numbers</label>
+      <div class="key">
+        <div><b>1</b> Jab</div><div><b>2</b> Cross</div>
+        <div><b>3</b> Lead Hook</div><div><b>4</b> Rear Hook</div>
+        <div><b>5</b> Lead Uppercut</div><div><b>6</b> Rear Uppercut</div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">START WORKOUT</button>
+    <div class="plan-note" id="planNote"></div>
+  </div>
+</section>
+
+<!-- ===================== WORKOUT ===================== -->
+<section id="workout" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="phase-tag" id="phaseTag">WARM UP</div>
+      <div class="round-pips" id="pips"></div>
+    </div>
+    <div class="total-clock">
+      <div class="lbl">Remaining</div>
+      <div class="val" id="totalClock">00:00</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="intensity-badge" id="intBadge">NORMAL</div>
+    <div id="display"></div>
+    <div class="next-up" id="nextUp"></div>
+  </div>
+
+  <div class="bottom">
+    <div class="seg-clock" id="segClock">0:00</div>
+    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="tempo-row">
+      <button class="tempo-btn" id="tempoDown">−</button>
+      <div class="tempo-mid"><span class="tempo-lbl">Pace</span><span class="tempo-val" id="tempoVal">Steady</span></div>
+      <button class="tempo-btn" id="tempoUp">+</button>
+    </div>
+    <div class="controls">
+      <button class="ctl" id="skipBtn">Skip</button>
+      <button class="ctl primary" id="pauseBtn">Pause</button>
+      <button class="ctl" id="stopBtn">Quit</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DONE ===================== -->
+<section id="done" class="screen">
+  <div class="big">TIME!</div>
+  <div class="sub">Workout complete</div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="dRounds">0</div><div class="l">Rounds</div></div>
+    <div class="stat"><div class="n" id="dPunch">0</div><div class="l">Combos</div></div>
+    <div class="stat"><div class="n" id="dMin">0</div><div class="l">Minutes</div></div>
+  </div>
+  <button class="start-btn" id="againBtn" style="max-width:340px;">DO IT AGAIN</button>
+</section>
+
+<script>
+/* ============================================================
+   SHADOW Boxing Coach  — single file, no dependencies
+   ============================================================ */
+
+const PUNCH = {1:'Jab',2:'Cross',3:'Lead Hook',4:'Rear Hook',5:'Lead Uppercut',6:'Rear Uppercut'};
+const WORD  = {1:'one',2:'two',3:'three',4:'four',5:'five',6:'six'};
+const INT_COLOR = {speed:'var(--speed)',explosive:'var(--explosive)',normal:'var(--normal)',freestyle:'var(--freestyle)'};
+const INT_LABEL = {speed:'SPEED',explosive:'EXPLOSIVE',normal:'NORMAL',freestyle:'FREESTYLE'};
+
+// combo pool, tagged with minimum level
+const COMBOS = [
+  {s:[1,2],lvl:1},{s:[1,1],lvl:1},{s:[1,2,1],lvl:1},{s:[1,1,2],lvl:1},
+  {s:[2,3],lvl:1},{s:[1,2,3],lvl:1},{s:[1,2,1,2],lvl:1},{s:[1,3,2],lvl:1},
+  {s:[1,6],lvl:2},{s:[1,2,3,2],lvl:2},{s:[1,2,5,2],lvl:2},{s:[3,4],lvl:2},
+  {s:[5,6],lvl:2},{s:[2,3,2],lvl:2},{s:[1,2,3,4],lvl:2},{s:[2,5,2],lvl:2},
+  {s:[1,4,3,2],lvl:2},{s:[1,2,5],lvl:2},
+  {s:[1,2,5,2,3],lvl:3},{s:[1,1,2,3,2],lvl:3},{s:[2,3,4,6],lvl:3},{s:[1,6,3,2],lvl:3},
+  {s:[1,2,3,6,2],lvl:3},{s:[5,2,3,2],lvl:3},{s:[1,2,3,4,6],lvl:3},{s:[3,2,5,2],lvl:3},
+  {s:[6,3,2,3,2,3],lvl:3},{s:[1,2,3,2,1],lvl:3},
+];
+const DEFENSE = ['Slip Left','Slip Right','Roll Left','Roll Right','Block High','Pull Counter','Catch &amp; Return'];
+const FOOTWORK = ['Pivot Left','Pivot Right','Step Back','Step In','Circle Out','Bounce'];
+
+const WARMUPS = [
+  {n:'Bounce',i:'Light on your toes, stay loose'},
+  {n:'Arm Circles',i:'Big circles forward, then back'},
+  {n:'Shoulder Rolls',i:'Roll the shoulders, open the chest'},
+  {n:'Neck Rolls',i:'Slow and easy, both directions'},
+  {n:'Hip Circles',i:'Loosen the hips and lower back'},
+  {n:'Torso Twists',i:'Rotate through the core'},
+  {n:'High Knees',i:'Drive the knees up, pump the arms'},
+  {n:'Jumping Jacks',i:'Get the heart rate climbing'},
+  {n:'Loose Jabs',i:'Light jabs, find your range'},
+  {n:'Wrist & Ankle Rolls',i:'Prep the joints before you swing'},
+  {n:'Shadow Flow',i:'Easy shadow boxing, no power yet'},
+];
+const COOLDOWNS = [
+  {n:'Slow Shadow',i:'Wind it down, light slow hands'},
+  {n:'March It Out',i:'Walk in place, bring the heart rate down'},
+  {n:'Cross-Body Stretch',i:'Pull each arm across the chest, hold'},
+  {n:'Triceps Stretch',i:'Reach down your back, switch sides'},
+  {n:'Shoulder Opener',i:'Clasp hands behind, lift gently'},
+  {n:'Neck Stretch',i:'Ear to shoulder, hold each side'},
+  {n:'Forearm Stretch',i:'Open the wrists you just worked'},
+  {n:'Forward Fold',i:'Hinge at the hips, let the head hang'},
+  {n:'Quad Stretch',i:'Hold a foot behind you, balance'},
+  {n:'Deep Breaths',i:'In through the nose, out through the mouth'},
+];
+
+/* ---------- options state ---------- */
+const opts = {min:20, custom:false, lvl:2, focus:'Mixed', voice:true, bell:true, defense:true, names:false, paceIdx:1};
+
+// pace multipliers: higher = each combo stays up longer (slower changes)
+const PACE = [
+  {n:'Relaxed', m:1.95},
+  {n:'Steady',  m:1.45},
+  {n:'Brisk',   m:1.10},
+  {n:'Fast',    m:0.85},
+];
+function paceMult(){ return PACE[opts.paceIdx].m; }
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const fmt = s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);const ss=s%60;return m+':'+String(ss).padStart(2,'0');};
+const fmtL = s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);const ss=s%60;return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');};
+
+/* ============================================================
+   SETUP UI
+   ============================================================ */
+function bindChips(group, attr, cb){
+  group.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    group.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));
+    c.classList.add('sel'); cb(c.dataset[attr]);
+  }));
+}
+bindChips($('#timeChips'),'min',v=>{
+  if(v==='custom'){opts.custom=true;$('#customRow').style.display='flex';opts.min=parseInt($('#customMin').value)||25;}
+  else{opts.custom=false;$('#customRow').style.display='none';opts.min=parseInt(v);}
+  updatePlanNote();
+});
+$('#customMin').addEventListener('input',()=>{opts.min=clamp(parseInt($('#customMin').value)||5,5,120);updatePlanNote();});
+bindChips($('#levelChips'),'lvl',v=>{opts.lvl=parseInt(v);updatePlanNote();});
+bindChips($('#focusChips'),'focus',v=>{opts.focus=v;});
+bindChips($('#paceChips'),'pace',v=>{opts.paceIdx=parseInt(v);});
+document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',()=>{
+  t.classList.toggle('on'); opts[t.dataset.opt]=t.classList.contains('on');
+}));
+
+function updatePlanNote(){
+  const p = buildPlan(opts.min*60, opts.lvl, opts.focus, opts.defense, true, PACE[opts.paceIdx].m);
+  const rounds = p.filter(s=>s.kind==='work').length;
+  const total = Math.round(p.reduce((a,s)=>a+s.dur,0)/60);
+  $('#planNote').textContent = `Warm-up · ${rounds} round${rounds>1?'s':''} · cool-down  ≈  ${total} min`;
+}
+updatePlanNote();
+
+/* ============================================================
+   WORKOUT PLAN GENERATION
+   ============================================================ */
+function comboDur(len,intensity,lvl){
+  const per = {speed:0.5, normal:0.8, explosive:1.05, freestyle:0.7}[intensity];
+  const gap = {speed:1.0, normal:1.7, explosive:2.4, freestyle:1.3}[intensity];
+  let d = gap + per*len;
+  d *= (lvl===3?0.9 : lvl===1?1.18 : 1);
+  return Math.max(2, d);
+}
+
+function makeBeats(roundWork, roundIntensity, lvl, defense, focus, mult){
+  mult = mult || 1;
+  const poolBase = COMBOS.filter(c=>c.lvl<=lvl);
+  // weight toward longer combos at higher levels
+  const beats=[]; let t=0; let last=null; let fsToggle=0;
+  while(t < roundWork-1){
+    const defChance = (defense? (0.10 + 0.05*(lvl-1)) : 0) * (focus==='Technique'?0.4:1);
+    if(beats.length && Math.random()<defChance){
+      const moveSet = Math.random()<0.6?DEFENSE:FOOTWORK;
+      const nm = pick(moveSet);
+      const base = 2.4*(lvl===1?1.2:1);
+      const d = base*mult;
+      beats.push({type:'move', name:nm, base, dur:d});
+      t+=d; continue;
+    }
+    let combo;
+    do{ combo = pick(poolBase); }while(poolBase.length>3 && combo===last);
+    last=combo;
+    let intensity = roundIntensity;
+    if(roundIntensity==='freestyle'){
+      // alternate energy + occasional free prompt
+      if(Math.random()<0.18){
+        const base=3.2; const d=base*mult; beats.push({type:'free', base, dur:d}); t+=d; continue;
+      }
+      intensity = (fsToggle++ %2===0)?'speed':'explosive';
+    }
+    if(focus==='Conditioning') intensity = Math.random()<0.5?'speed':'normal';
+    const base = comboDur(combo.s.length,intensity,lvl);
+    const d = base*mult;
+    beats.push({type:'combo', seq:combo.s.slice(), intensity, base, dur:d});
+    t+=d;
+  }
+  return beats;
+}
+
+function fillMoves(totalSec, list){
+  const each = 32;
+  let count = clamp(Math.round(totalSec/each),3,list.length);
+  const chosen = shuffle(list).slice(0,count);
+  const per = totalSec/count;
+  return chosen.map(m=>({name:m.n,instr:m.i,dur:per}));
+}
+
+function buildPlan(totalSec, lvl, focus, defense, quiet, mult){
+  mult = mult || 1;
+  const warm = totalSec<=600?90 : clamp(Math.round(totalSec*0.14),120,240);
+  const cool = totalSec<=600?90 : clamp(Math.round(totalSec*0.11),120,180);
+  const roundWork = totalSec<600?120 : (focus==='Conditioning'?150:180);
+  const rest = totalSec<900?45 : (focus==='Conditioning'?40:60);
+
+  let boxing = totalSec - warm - cool;
+  let n = Math.max(1, Math.round((boxing+rest)/(roundWork+rest)));
+
+  const cycleMap = {
+    Mixed:['normal','speed','explosive','freestyle'],
+    Speed:['speed'], Power:['explosive'], Technique:['normal'],
+    Freestyle:['freestyle'], Conditioning:['speed','normal','speed','explosive']
+  };
+  const cycle = cycleMap[focus];
+
+  const plan=[];
+  // warm up
+  const wu = {kind:'warmup', label:'WARM UP', moves: fillMoves(warm, WARMUPS)};
+  wu.dur = wu.moves.reduce((a,m)=>a+m.dur,0);
+  plan.push(wu);
+
+  for(let r=0;r<n;r++){
+    const intensity = cycle[r % cycle.length];
+    const beats = quiet? [] : makeBeats(roundWork,intensity,lvl,defense,focus,mult);
+    const work = {kind:'work', label:'ROUND '+(r+1), roundNo:r+1, intensity, beats, roundWork};
+    work.dur = roundWork; // round length is fixed; pace only changes combo frequency
+    plan.push(work);
+    if(r<n-1) plan.push({kind:'rest', label:'REST', dur:rest});
+  }
+  // cool down
+  const cd = {kind:'cooldown', label:'COOL DOWN', moves: fillMoves(cool, COOLDOWNS)};
+  cd.dur = cd.moves.reduce((a,m)=>a+m.dur,0);
+  plan.push(cd);
+
+  return plan;
+}
+
+/* ============================================================
+   AUDIO  (Web Audio bell + beep, Web Speech voice)
+   ============================================================ */
+let actx=null;
+function audio(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function tone(freq,dur,type='sine',gain=0.3,delay=0){
+  if(!opts.bell) return;
+  try{
+    const ac=audio(); const t=ac.currentTime+delay;
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.value=freq;
+    o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(gain,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function bell(times=1){ for(let i=0;i<times;i++){ tone(784,0.5,'triangle',0.35,i*0.28); tone(1175,0.5,'sine',0.18,i*0.28);} }
+function beep(){ tone(880,0.12,'square',0.25); }
+function endBeep(){ tone(523,0.4,'square',0.3); }
+
+let voices=[];
+function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function chooseVoice(){
+  if(!voices.length) loadVoices();
+  return voices.find(v=>/en[-_]?US/i.test(v.lang)&&/male|google us|daniel|alex/i.test(v.name))
+      || voices.find(v=>/en/i.test(v.lang)) || voices[0] || null;
+}
+function say(text,rate=1.05){
+  if(!opts.voice || !window.speechSynthesis) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.rate=rate; u.pitch=0.95; u.volume=1;
+    const v=chooseVoice(); if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function sayCombo(seq,intensity){
+  let text, rate;
+  const slow = paceMult() >= 1.4;          // slower paces -> clearer, spaced speech
+  const sep = slow ? ', ' : ' ';
+  if(opts.names){
+    text = seq.map(n=>PUNCH[n].toLowerCase()).join(sep);
+    rate = slow ? 0.95 : 1.05;
+  } else {
+    text = seq.map(n=>WORD[n]).join(sep);
+    rate = intensity==='speed'?1.3 : intensity==='explosive'?0.95 : 1.08;
+    if(slow) rate *= 0.92;
+  }
+  say(text, clamp(rate,0.8,1.5));
+}
+
+/* ============================================================
+   RUNTIME ENGINE
+   ============================================================ */
+const RT = {plan:[],seg:0,segEl:0,running:false,raf:null,last:0,
+            curBeat:-1,curMove:-1,comboCount:0,totalPlanned:0,lastTick:-1,wakeLock:null,
+            gen:{lvl:2,focus:'Mixed',defense:true}, paceIdx:1};
+
+async function requestWake(){
+  try{ if('wakeLock' in navigator){ RT.wakeLock = await navigator.wakeLock.request('screen'); } }catch(e){}
+}
+function releaseWake(){ try{ if(RT.wakeLock){ RT.wakeLock.release(); RT.wakeLock=null; } }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&RT.running) requestWake(); });
+
+function startWorkout(){
+  // unlock audio + speech on the user gesture
+  try{ audio().resume(); }catch(e){}
+  if(opts.voice && window.speechSynthesis){ try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); }catch(e){} }
+
+  RT.gen = {lvl:opts.lvl, focus:opts.focus, defense:opts.defense};
+  RT.paceIdx = opts.paceIdx;
+  RT.plan = buildPlan(opts.min*60, opts.lvl, opts.focus, opts.defense, false, PACE[RT.paceIdx].m);
+  RT.totalPlanned = RT.plan.reduce((a,s)=>a+s.dur,0);
+  RT.seg=0; RT.segEl=0; RT.comboCount=0; RT.running=true;
+  RT.curBeat=-1; RT.curMove=-1; RT.lastTick=-1;
+  updateTempoUI();
+
+  buildPips();
+  showScreen('workout');
+  requestWake();
+  enterSegment(true);
+  RT.last=performance.now();
+  loop();
+}
+
+function buildPips(){
+  const rounds = RT.plan.filter(s=>s.kind==='work').length;
+  const wrap=$('#pips'); wrap.innerHTML='';
+  for(let i=0;i<rounds;i++){ const d=document.createElement('div'); d.className='pip'; d.dataset.r=i+1; wrap.appendChild(d);}
+}
+function updatePips(){
+  let seen=0, curRound=0;
+  for(let i=0;i<=RT.seg;i++){ if(RT.plan[i] && RT.plan[i].kind==='work') curRound=RT.plan[i].roundNo; }
+  document.querySelectorAll('.pip').forEach(p=>{
+    const r=parseInt(p.dataset.r); p.classList.remove('done','cur');
+    if(r<curRound) p.classList.add('done');
+    else if(r===curRound) p.classList.add('cur');
+  });
+}
+
+function segColor(seg){
+  if(seg.kind==='rest') return 'var(--rest)';
+  if(seg.kind==='warmup'||seg.kind==='cooldown') return 'var(--warm)';
+  if(seg.kind==='work') return INT_COLOR[seg.intensity]||'var(--red)';
+  return 'var(--red)';
+}
+
+function enterSegment(first){
+  const seg = RT.plan[RT.seg];
+  RT.segEl=0; RT.curBeat=-1; RT.curMove=-1;
+  // (re)generate this round's combos using the current live pace
+  if(seg.kind==='work'){
+    seg.beats = makeBeats(seg.roundWork, seg.intensity, RT.gen.lvl, RT.gen.defense, RT.gen.focus, PACE[RT.paceIdx].m);
+  }
+  $('#phaseTag').textContent = seg.label;
+  $('#phaseTag').style.color = segColor(seg);
+  $('#timerFill').style.background = segColor(seg);
+  updatePips();
+
+  if(seg.kind==='work'){
+    bell(2);
+    say(`Round ${seg.roundNo}. ${INT_LABEL[seg.intensity].toLowerCase()}. Box!`, 1.0);
+  } else if(seg.kind==='rest'){
+    bell(1);
+    say('Rest. Shake it out.', 1.0);
+  } else if(seg.kind==='warmup'){
+    if(!first) bell(1);
+    say('Warm up. Loosen those joints.',1.0);
+  } else if(seg.kind==='cooldown'){
+    bell(1);
+    say('Cool down. Bring it back to easy.',1.0);
+  }
+  renderSeg();
+}
+
+function renderSeg(){
+  const seg=RT.plan[RT.seg];
+  const badge=$('#intBadge'), disp=$('#display'), nextUp=$('#nextUp');
+  if(seg.kind==='work'){
+    // find active beat
+    let acc=0, idx=0;
+    for(let i=0;i<seg.beats.length;i++){ if(RT.segEl < acc+seg.beats[i].dur){idx=i;break;} acc+=seg.beats[i].dur; idx=i;}
+    if(idx!==RT.curBeat){
+      RT.curBeat=idx;
+      const b=seg.beats[idx];
+      renderBeat(b);
+      if(b.type==='combo'){ RT.comboCount++; sayCombo(b.seq,b.intensity); }
+      else if(b.type==='move'){ say(b.name.replace('&amp;','and'),1.05); }
+      else if(b.type==='free'){ say('Freestyle! Let your hands go.',1.1); }
+    }
+    nextUp.textContent='';
+  } else if(seg.kind==='rest'){
+    badge.classList.remove('show');
+    disp.innerHTML = `<div class="bigmove"><div class="mv" style="background:linear-gradient(180deg,var(--rest),#2bb27a);-webkit-background-clip:text;background-clip:text;color:transparent;">REST</div><div class="instr">Breathe. Hands up, stay loose.</div></div>`;
+    const nx=RT.plan[RT.seg+1];
+    nextUp.innerHTML = nx&&nx.kind==='work' ? `Next: <b>${nx.label} · ${INT_LABEL[nx.intensity]}</b>` : '';
+  } else { // warmup / cooldown
+    let acc=0, idx=0;
+    for(let i=0;i<seg.moves.length;i++){ if(RT.segEl < acc+seg.moves[i].dur){idx=i;break;} acc+=seg.moves[i].dur; idx=i;}
+    if(idx!==RT.curMove){
+      RT.curMove=idx;
+      const m=seg.moves[idx];
+      badge.classList.remove('show');
+      disp.innerHTML = `<div class="bigmove pulse"><div class="mv">${m.name}</div><div class="instr">${m.instr}</div></div>`;
+      say(m.name.replace('&amp;','and'),1.0);
+    }
+    const nm=seg.moves[RT.curMove+1];
+    nextUp.innerHTML = nm? `Next: <b>${nm.name}</b>` : 'Last one';
+  }
+}
+
+function renderBeat(b){
+  const badge=$('#intBadge'), disp=$('#display');
+  if(b.type==='combo'){
+    badge.textContent = INT_LABEL[b.intensity];
+    badge.style.color = INT_COLOR[b.intensity];
+    badge.classList.add('show');
+    let html='<div class="combo pulse">';
+    b.seq.forEach((n,i)=>{
+      if(i>0) html+='<span class="conn">›</span>';
+      html+=`<div class="punch"><div class="num" style="color:${INT_COLOR[b.intensity]}">${n}</div><div class="nm">${PUNCH[n]}</div></div>`;
+    });
+    html+='</div>';
+    disp.innerHTML=html;
+  } else if(b.type==='move'){
+    badge.classList.remove('show');
+    disp.innerHTML = `<div class="bigmove pulse"><div class="mv" style="background:linear-gradient(180deg,var(--freestyle),#8e2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(40px,11vw,110px)">${b.name}</div><div class="instr">Defense / movement</div></div>`;
+  } else if(b.type==='free'){
+    badge.textContent='FREESTYLE'; badge.style.color=INT_COLOR.freestyle; badge.classList.add('show');
+    disp.innerHTML = `<div class="bigmove pulse"><div class="mv" style="background:linear-gradient(180deg,var(--freestyle),#8e2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;">FREE</div><div class="instr">Your combo — let it flow</div></div>`;
+  }
+}
+
+function loop(){
+  RT.raf=requestAnimationFrame(loop);
+  const now=performance.now();
+  let dt=(now-RT.last)/1000; RT.last=now;
+  if(!RT.running) return;
+  if(dt>0.5) dt=0.05; // tab was backgrounded; don't fast-forward
+  RT.segEl+=dt;
+
+  const seg=RT.plan[RT.seg];
+
+  // countdown beeps in last 3 seconds of rest
+  if(seg.kind==='rest'){
+    const remain=seg.dur-RT.segEl;
+    const ri=Math.ceil(remain);
+    if(ri<=3 && ri>0 && ri!==RT.lastTick){ RT.lastTick=ri; beep(); if(ri===3) say('Get ready',1.1); }
+  }
+
+  if(RT.segEl >= seg.dur){
+    if(seg.kind==='work') endBeep();
+    RT.segEl -= seg.dur;
+    RT.seg++;
+    RT.lastTick=-1;
+    if(RT.seg>=RT.plan.length){ finish(); return; }
+    enterSegment(false);
+  } else {
+    renderSeg();
+  }
+
+  // clocks
+  const seg2=RT.plan[RT.seg];
+  $('#segClock').textContent = fmt(seg2.dur-RT.segEl);
+  let totalRemain=seg2.dur-RT.segEl;
+  for(let i=RT.seg+1;i<RT.plan.length;i++) totalRemain+=RT.plan[i].dur;
+  $('#totalClock').textContent = fmtL(totalRemain);
+  $('#timerFill').style.width = (100*(1-RT.segEl/seg2.dur))+'%';
+}
+
+function finish(){
+  RT.running=false; cancelAnimationFrame(RT.raf); releaseWake();
+  bell(3); say('Time! Great work.',1.0);
+  $('#dRounds').textContent = RT.plan.filter(s=>s.kind==='work').length;
+  $('#dPunch').textContent = RT.comboCount;
+  $('#dMin').textContent = Math.round(RT.totalPlanned/60);
+  showScreen('done');
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+$('#startBtn').addEventListener('click',startWorkout);
+$('#againBtn').addEventListener('click',()=>showScreen('setup'));
+
+$('#pauseBtn').addEventListener('click',function(){
+  RT.running=!RT.running;
+  if(RT.running){ this.textContent='Pause'; this.classList.remove('paused'); RT.last=performance.now(); requestWake(); }
+  else { this.textContent='Resume'; this.classList.add('paused'); try{speechSynthesis.cancel();}catch(e){} releaseWake(); }
+});
+$('#skipBtn').addEventListener('click',()=>{
+  if(!RT.plan.length) return;
+  try{speechSynthesis.cancel();}catch(e){}
+  RT.segEl=0; RT.lastTick=-1; RT.seg++;
+  if(RT.seg>=RT.plan.length){ finish(); return; }
+  enterSegment(false); RT.last=performance.now();
+});
+$('#stopBtn').addEventListener('click',()=>{
+  RT.running=false; cancelAnimationFrame(RT.raf);
+  try{speechSynthesis.cancel();}catch(e){} releaseWake();
+  showScreen('setup');
+});
+
+/* ----- live tempo control ----- */
+function updateTempoUI(){
+  $('#tempoVal').textContent = PACE[RT.paceIdx].n;
+  $('#tempoDown').disabled = RT.paceIdx >= PACE.length-1; // last = fastest
+  $('#tempoUp').disabled   = RT.paceIdx <= 0;             // first = slowest
+}
+function changeTempo(dir){ // dir +1 = slower (more time), -1 = faster
+  const ni = clamp(RT.paceIdx - dir, 0, PACE.length-1);
+  // note: button "+" should mean more time => move toward index 0
+  if(ni===RT.paceIdx) return;
+  RT.paceIdx = ni;
+  opts.paceIdx = ni;
+  updateTempoUI();
+  // re-flow the remaining combos of the current round at the new pace
+  const seg = RT.plan[RT.seg];
+  if(seg && seg.kind==='work'){
+    seg.beats = makeBeats(seg.roundWork, seg.intensity, RT.gen.lvl, RT.gen.defense, RT.gen.focus, PACE[RT.paceIdx].m);
+    RT.curBeat = -1; // force re-pick + re-announce of the active combo
+    renderSeg();
+  }
+}
+// "+" = slower / more time to read; "−" = faster
+$('#tempoUp').addEventListener('click',()=>changeTempo(+1));
+$('#tempoDown').addEventListener('click',()=>changeTempo(-1));
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('#'+id).classList.add('active');
+  if(id==='setup'){ $('#pauseBtn').textContent='Pause'; $('#pauseBtn').classList.remove('paused'); }
+}
+</script>
+</body>
+</html>
